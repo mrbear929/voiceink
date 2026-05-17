@@ -1,9 +1,8 @@
 # Upstream VoiceInk source — cloned by build.sh, not tracked here
 src/
 
-# Build artifacts
+# Build artifacts (the .app stays local; dist/*.dmg IS tracked)
 *.app
-*.dmg
 build/
 DerivedData/
 
