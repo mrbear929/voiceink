@@ -1,0 +1,11 @@
+# Upstream VoiceInk source — cloned by build.sh, not tracked here
+src/
+
+# Build artifacts
+*.app
+*.dmg
+build/
+DerivedData/
+
+# macOS
+.DS_Store
