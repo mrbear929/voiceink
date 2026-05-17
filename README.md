@@ -17,6 +17,17 @@ which the project explicitly supports for personal use.
 
 ## Install on a new Mac (the common case)
 
+**Just tell Claude Code on the new machine**:
+
+> "GitHub 上 mrbear929/tools 有个工具叫 voiceink, 照着 INSTALL.md 帮我装"
+
+It will clone the repo, mount the DMG in `dist/`, copy `VoiceInk.app` into
+`/Applications`, strip the quarantine attribute, and tell you what GUI
+permissions to grant. The detailed runbook it follows lives at
+[`INSTALL.md`](./INSTALL.md).
+
+If you'd rather do it by hand:
+
 ```
 git clone git@github.com:mrbear929/tools.git
 cd tools/voiceink
