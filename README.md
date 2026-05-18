@@ -3,34 +3,30 @@
 A pre-built, free copy of [VoiceInk](https://github.com/Beingpax/VoiceInk) —
 macOS dictation app (Whisper-powered, fully offline, global hotkey).
 
-This folder exists so I can install it on any of my Macs without re-paying
-the trial and without having to install Xcode + cmake + sit through a 10-min
-build every time.
+The DMG in [`dist/`](./dist) lets you install the app on any Apple Silicon
+Mac without installing Xcode + cmake or sitting through a 10-minute build.
 
-## Why this is needed
+## Why a pre-built DMG
 
-VoiceInk's source is GPL v3 — fully free if you build it yourself. But the
+VoiceInk's source is GPL v3 — fully free if you build it yourself. The
 official `.dmg` (also what `brew install --cask voiceink` ships) is a 7-day
-commercial trial that wants you to pay after a week. The binary in
+commercial trial that prompts for payment after a week. The binary in
 [`dist/`](./dist) is the same source, built locally with `make local`,
 which the project explicitly supports for personal use.
 
 ## Install on a new Mac (the common case)
 
-**Just tell Claude Code on the new machine**:
+If you have an AI coding agent available, point it at this folder:
 
-> "There's a tool called voiceink in github.com/mrbear929/tools — install it following INSTALL.md."
+> "There's a tool called voiceink — install it following INSTALL.md."
 
-It will clone the repo, mount the DMG in `dist/`, copy `VoiceInk.app` into
-`/Applications`, strip the quarantine attribute, and tell you what GUI
-permissions to grant. The detailed runbook it follows lives at
-[`INSTALL.md`](./INSTALL.md).
+It will mount the DMG in `dist/`, copy `VoiceInk.app` into `/Applications`,
+strip the quarantine attribute, and tell you what GUI permissions to grant.
+The detailed runbook lives at [`INSTALL.md`](./INSTALL.md).
 
-If you'd rather do it by hand:
+To do it by hand:
 
 ```
-git clone git@github.com:mrbear929/tools.git
-cd tools/voiceink
 open dist/VoiceInk-1.76-arm64.dmg
 ```
 
@@ -53,18 +49,17 @@ Then in VoiceInk **Settings**:
 
 ## Updating to a newer upstream version
 
-Only needed when I actually want a newer feature. Most upstream commits are
-polish; the version in `dist/` is fine for everyday use.
+Only needed when you actually want a newer feature. Most upstream commits
+are polish; the version in `dist/` is fine for everyday use.
 
-On the dev machine (the one with Xcode):
+On a machine with Xcode installed:
 
 ```
 ./build.sh       # pulls latest upstream into src/, runs make local
 ./package.sh     # repackages the new .app into dist/VoiceInk-<ver>-<arch>.dmg
-git add dist/ && git commit -m "Update VoiceInk to vX.Y" && git push
 ```
 
-Then on every other Mac: `git pull && open dist/VoiceInk-<new>.dmg`.
+Then on every other Mac: pull the latest `dist/` and `open dist/VoiceInk-<new>.dmg`.
 
 ## What's in this folder
 

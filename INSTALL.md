@@ -1,9 +1,9 @@
 # INSTALL.md — agent installation runbook for VoiceInk
 
-This file is written for an AI coding agent (Claude Code) running on Bear's
-new Mac. The user will say something like:
+This file is written for an AI coding agent (e.g., Claude Code) running on
+a fresh Mac. The user will say something like:
 
-> "There's a tool called voiceink in github.com/mrbear929/tools — install it following INSTALL.md."
+> "There's a tool called voiceink — install it following INSTALL.md."
 
 Follow these steps in order. Each step says explicitly whether you should
 just do it, or pause for the user.
@@ -42,8 +42,8 @@ unmount.
 MOUNT=$(hdiutil attach "$DMG" -nobrowse -noautoopen | tail -1 | awk '{print $NF}')
 [ -d "$MOUNT/VoiceInk.app" ] || { echo "VoiceInk.app not found inside DMG"; exit 1; }
 
-# If a previous VoiceInk is in /Applications, ask the user before replacing.
-# (Category B per Bear's operation-classes rule — overwriting existing app.)
+# If a previous VoiceInk is in /Applications, ask the user before replacing
+# (overwriting an existing app is a state-mutating action — confirm first).
 if [ -d /Applications/VoiceInk.app ]; then
     echo "/Applications/VoiceInk.app already exists. Ask the user whether to overwrite."
     # WAIT for explicit yes before proceeding.
