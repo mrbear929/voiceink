@@ -19,7 +19,7 @@ which the project explicitly supports for personal use.
 
 **Just tell Claude Code on the new machine**:
 
-> "GitHub 上 mrbear929/tools 有个工具叫 voiceink, 照着 INSTALL.md 帮我装"
+> "There's a tool called voiceink in github.com/mrbear929/tools — install it following INSTALL.md."
 
 It will clone the repo, mount the DMG in `dist/`, copy `VoiceInk.app` into
 `/Applications`, strip the quarantine attribute, and tell you what GUI

@@ -3,7 +3,7 @@
 This file is written for an AI coding agent (Claude Code) running on Bear's
 new Mac. The user will say something like:
 
-> "GitHub 上 mrbear929/tools 有个工具叫 voiceink, 照着 INSTALL.md 帮我装"
+> "There's a tool called voiceink in github.com/mrbear929/tools — install it following INSTALL.md."
 
 Follow these steps in order. Each step says explicitly whether you should
 just do it, or pause for the user.
