@@ -120,7 +120,13 @@ info "Installing to /Applications..."
 osascript -e 'quit app "VoiceInk"' 2>/dev/null || true
 sleep 1
 rm -rf /Applications/VoiceInk.app
-cp -R "$BUILT_APP" /Applications/VoiceInk.app
+ditto "$BUILT_APP" /Applications/VoiceInk.app
+
+# Re-sign with hardened runtime (required for TCC mic/accessibility prompts on macOS 15+)
+info "Re-signing with hardened runtime..."
+ENTITLEMENTS="$SRC_DIR/VoiceInk/VoiceInk.local.entitlements"
+codesign --force --deep --sign - --options runtime --entitlements "$ENTITLEMENTS" /Applications/VoiceInk.app
+
 # Strip quarantine just in case
 xattr -dr com.apple.quarantine /Applications/VoiceInk.app 2>/dev/null || true
 
