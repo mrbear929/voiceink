@@ -55,17 +55,35 @@ are polish; the version in `dist/` is fine for everyday use.
 On a machine with Xcode installed:
 
 ```
+./upgrade.sh     # one command: pull → build → install → package → git push
+```
+
+That's it. The script handles:
+- Pulling latest upstream source
+- Xcode beta compatibility (auto-detects and applies workarounds)
+- Info.plist version patching (upstream sometimes forgets to bump it)
+- Installing to `/Applications` (quits running app first)
+- Packaging the DMG into `dist/`
+- Committing + pushing to git
+
+Options:
+- `./upgrade.sh --dry` — pull and build only, don't install or commit
+
+Then on every other Mac: pull the latest `dist/` and `open dist/VoiceInk-<new>.dmg`.
+
+### Manual build (if upgrade.sh doesn't fit your case)
+
+```
 ./build.sh       # pulls latest upstream into src/, runs make local
 ./package.sh     # repackages the new .app into dist/VoiceInk-<ver>-<arch>.dmg
 ```
-
-Then on every other Mac: pull the latest `dist/` and `open dist/VoiceInk-<new>.dmg`.
 
 ## What's in this folder
 
 | File | Purpose |
 |---|---|
 | `dist/*.dmg` | Pre-built drag-to-Applications installer. **This is the point.** |
+| `upgrade.sh` | **One-command upgrade**: pull → build → install → package → git push. |
 | `build.sh` | Clones upstream into `src/`, runs `make local`. Idempotent. |
 | `package.sh` | Wraps the built `.app` into a compressed DMG in `dist/`. |
 | `src/` | (gitignored) upstream clone, recreated by `build.sh`. |
