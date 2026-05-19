@@ -39,13 +39,15 @@ First launch:
 - Grant **Microphone** + **Accessibility** permissions when prompted
   (Accessibility is what lets it type into any input field).
 
-Then in VoiceInk **Settings**:
+Then run `./configure.sh` to apply standard settings, or set them manually
+in VoiceInk **Settings**:
 - **Language**: `Auto` — required for Chinese/English code-switching.
 - **Model** (under AI Models): Whisper Large v3 Turbo. Smaller models botch
   mixed-language audio.
 - **Task / Mode**: Transcribe (NOT Translate — Translate forces output to English).
 - **AI Enhancement**: off (it routes transcripts through an LLM and can
   silently translate or rewrite).
+- **Launch at Login**: on.
 
 ## Updating to a newer upstream version
 
@@ -83,7 +85,8 @@ Then on every other Mac: pull the latest `dist/` and `open dist/VoiceInk-<new>.d
 | File | Purpose |
 |---|---|
 | `dist/*.dmg` | Pre-built drag-to-Applications installer. **This is the point.** |
-| `upgrade.sh` | **One-command upgrade**: pull → build → install → package → git push. |
+| `upgrade.sh` | **One-command upgrade**: pull → build → install → configure → package → git push. |
+| `configure.sh` | Apply/reset standard settings (language, model, AI off, login item). Idempotent. |
 | `build.sh` | Clones upstream into `src/`, runs `make local`. Idempotent. |
 | `package.sh` | Wraps the built `.app` into a compressed DMG in `dist/`. |
 | `src/` | (gitignored) upstream clone, recreated by `build.sh`. |

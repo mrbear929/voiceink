@@ -126,6 +126,56 @@ xattr -dr com.apple.quarantine /Applications/VoiceInk.app 2>/dev/null || true
 
 info "Installed ✓"
 
+# --- Configure settings -------------------------------------------------------
+# These survive app replacement (stored in ~/Library/Preferences), but enforce
+# them on fresh installs or if someone resets preferences.
+info "Enforcing settings..."
+
+BUNDLE_ID="com.prakashjoshipax.VoiceInk"
+
+# Language: Auto (required for Chinese/English code-switching)
+defaults write "$BUNDLE_ID" SelectedLanguage -string "auto"
+
+# Model: Whisper Large v3 Turbo (quantized)
+defaults write "$BUNDLE_ID" CurrentTranscriptionModel -string "ggml-large-v3-turbo-q5_0"
+
+# AI Enhancement: OFF (prevents LLM rewriting/translating transcripts)
+defaults write "$BUNDLE_ID" IsAIEnhancementEnabled -bool false
+
+# Transcription cleanup (punctuation): enabled
+defaults write "$BUNDLE_ID" IsTranscriptionCleanupEnabled -bool true
+
+# Audio cleanup: enabled
+defaults write "$BUNDLE_ID" IsAudioCleanupEnabled -bool true
+
+# Menu bar only (no dock icon)
+defaults write "$BUNDLE_ID" IsMenuBarOnly -bool true
+
+# Disable Sparkle auto-update checks (we manage updates ourselves via this script)
+defaults write "$BUNDLE_ID" SUEnableAutomaticChecks -bool false
+defaults write "$BUNDLE_ID" SUAutomaticallyUpdate -bool false
+
+info "Settings applied ✓"
+
+# --- Launch at login -----------------------------------------------------------
+# VoiceInk uses LaunchAtLogin-Modern (SMAppService). The registration happens
+# inside the app when it reads its settings. We just need the app to launch
+# once after install. The BTM entry persists across app replacements as long
+# as the bundle ID stays the same. If it's missing, launching the app re-registers.
+info "Launching VoiceInk (registers login item via SMAppService)..."
+open /Applications/VoiceInk.app
+sleep 2
+
+# --- TCC permissions reminder -------------------------------------------------
+# Microphone + Accessibility + Screen Recording cannot be granted programmatically.
+# Check if they might need re-granting (code signature changed).
+echo ""
+warn "Permissions check — if VoiceInk can't record, re-grant in System Settings:"
+warn "  • Privacy & Security → Microphone → VoiceInk ON"
+warn "  • Privacy & Security → Accessibility → VoiceInk ON"
+warn "  • Privacy & Security → Screen Recording → VoiceInk ON (optional, for context)"
+echo ""
+
 # --- Package DMG --------------------------------------------------------------
 info "Packaging DMG..."
 mkdir -p "$DIST"
