@@ -27,7 +27,7 @@ The detailed runbook lives at [`INSTALL.md`](./INSTALL.md).
 To do it by hand:
 
 ```
-open dist/VoiceInk-1.76-arm64.dmg
+open dist/VoiceInk-1.77-arm64.dmg
 ```
 
 Drag `VoiceInk.app` onto the `Applications` shortcut in the DMG window. Done.
