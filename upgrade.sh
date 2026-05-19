@@ -122,10 +122,10 @@ sleep 1
 rm -rf /Applications/VoiceInk.app
 ditto "$BUILT_APP" /Applications/VoiceInk.app
 
-# Re-sign with hardened runtime (required for TCC mic/accessibility prompts on macOS 15+)
-info "Re-signing with hardened runtime..."
-ENTITLEMENTS="$SRC_DIR/VoiceInk/VoiceInk.local.entitlements"
-codesign --force --deep --sign - --options runtime --entitlements "$ENTITLEMENTS" /Applications/VoiceInk.app
+# DO NOT re-sign. `make local` already produces a working ad-hoc signature.
+# Re-signing with --deep breaks Debug-config builds because the .debug.dylib
+# ends up with a different ad-hoc Team ID than the main binary.
+# Hardened runtime is NOT required for TCC mic prompts.
 
 # Strip quarantine just in case
 xattr -dr com.apple.quarantine /Applications/VoiceInk.app 2>/dev/null || true
@@ -163,23 +163,27 @@ defaults write "$BUNDLE_ID" SUAutomaticallyUpdate -bool false
 
 info "Settings applied ✓"
 
-# --- Launch at login -----------------------------------------------------------
-# VoiceInk uses LaunchAtLogin-Modern (SMAppService). The registration happens
-# inside the app when it reads its settings. We just need the app to launch
-# once after install. The BTM entry persists across app replacements as long
-# as the bundle ID stays the same. If it's missing, launching the app re-registers.
-info "Launching VoiceInk (registers login item via SMAppService)..."
-open /Applications/VoiceInk.app
-sleep 2
-
-# --- TCC permissions reminder -------------------------------------------------
-# Microphone + Accessibility + Screen Recording cannot be granted programmatically.
-# Check if they might need re-granting (code signature changed).
+# --- DO NOT auto-launch -------------------------------------------------------
+# CRITICAL: Do not `open /Applications/VoiceInk.app` from this script.
+#
+# When this script runs from a terminal embedded in another app (Obsidian,
+# Cursor, VS Code, Claude Code), macOS TCC records THAT app as VoiceInk's
+# "responsible process". TCC then routes VoiceInk's mic/accessibility
+# permission requests through the parent app's grants — and the user
+# never sees a permission prompt. The "Request Permission" button in
+# VoiceInk silently does nothing.
+#
+# The fix: user must launch VoiceInk from Finder or Spotlight on first run,
+# so TCC attributes it to launchd / the user directly.
 echo ""
-warn "Permissions check — if VoiceInk can't record, re-grant in System Settings:"
-warn "  • Privacy & Security → Microphone → VoiceInk ON"
-warn "  • Privacy & Security → Accessibility → VoiceInk ON"
-warn "  • Privacy & Security → Screen Recording → VoiceInk ON (optional, for context)"
+warn "FIRST-RUN STEP — launch VoiceInk from Spotlight or Finder, NOT from this terminal:"
+warn "  1. Press Cmd+Space, type 'VoiceInk', press Enter"
+warn "  2. Click 'Request Permission' in the app"
+warn "  3. Grant Microphone + Accessibility + Screen Recording when prompted"
+echo ""
+warn "Why this matters: launching VoiceInk via 'open' from a terminal embedded"
+warn "in another app (Obsidian, Cursor, etc.) causes TCC to attribute its"
+warn "permissions to the parent app, suppressing the permission dialogs."
 echo ""
 
 # --- Package DMG --------------------------------------------------------------

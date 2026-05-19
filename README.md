@@ -33,7 +33,17 @@ open dist/VoiceInk-1.77-arm64.dmg
 Drag `VoiceInk.app` onto the `Applications` shortcut in the DMG window. Done.
 **No Xcode, no cmake, no build.**
 
-First launch:
+First launch — **MUST launch from Spotlight or Finder, not via terminal**:
+
+> ⚠️ **Why this matters**: if you `open` the app from a terminal that's
+> embedded inside another app (Obsidian, Cursor, VS Code, Claude Code,
+> tmux session inside iTerm child of Obsidian, etc.), macOS TCC records
+> the parent app as VoiceInk's "responsible process" and silently routes
+> all permission requests through the parent's grants. The mic permission
+> dialog will never appear, and clicking "Request Permission" in VoiceInk
+> does nothing. Quitting and re-launching from Spotlight clears this.
+
+- Launch via **Spotlight** (Cmd+Space → "VoiceInk") or **Finder**
 - macOS Gatekeeper may block ad-hoc-signed apps. If so:
   System Settings → Privacy & Security → "Open Anyway".
 - Grant **Microphone** + **Accessibility** permissions when prompted

@@ -49,17 +49,20 @@ defaults write "$BUNDLE_ID" SUAutomaticallyUpdate -bool false
 
 info "Settings written ✓"
 
-# Launch at login — SMAppService registers when the app runs
+# DO NOT auto-launch via `open` — see upgrade.sh for full explanation.
+# When run from a terminal embedded in another app (Obsidian, Cursor, etc.),
+# `open` causes TCC to attribute VoiceInk's permission grants to the parent
+# app, suppressing the mic/accessibility prompts permanently.
+echo ""
 if ! pgrep -qf "VoiceInk.app/Contents/MacOS/VoiceInk"; then
-    info "Launching VoiceInk to register login item..."
-    open /Applications/VoiceInk.app
-    sleep 2
+    warn "VoiceInk is not running. Launch it manually from Spotlight (Cmd+Space → 'VoiceInk')."
+    warn "Do NOT launch via terminal commands — that breaks macOS permission attribution."
 else
-    info "VoiceInk already running"
+    info "VoiceInk is running ✓"
 fi
 
 echo ""
-warn "Manual step required — ensure these are ON in System Settings → Privacy & Security:"
+warn "Required permissions in System Settings → Privacy & Security:"
 warn "  • Microphone → VoiceInk"
 warn "  • Accessibility → VoiceInk"
 warn "  • Screen Recording → VoiceInk (optional, for context enhancement)"

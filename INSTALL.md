@@ -61,17 +61,19 @@ hdiutil detach "$MOUNT" -quiet
 
 ## 3. Launch + permissions
 
-Open the app once so macOS registers it and the permission prompts surface:
+**DO NOT** run `open /Applications/VoiceInk.app` from your terminal session.
 
-```bash
-open /Applications/VoiceInk.app
-```
+When the agent's terminal is a child of an app like Obsidian, Cursor, VS Code,
+or Claude Code, macOS TCC records that parent app as VoiceInk's "responsible
+process". TCC then routes VoiceInk's permission requests through the parent's
+grants — so the mic/accessibility prompt **never appears**, and clicking
+"Request Permission" inside VoiceInk does nothing.
 
-Then **stop and tell the user** to do this manually (these are GUI
-permission grants you cannot click for them):
+Instead, **stop and tell the user** to launch VoiceInk themselves:
 
-> "VoiceInk is installed and open. Please grant these in System Settings
-> when prompted (or proactively):
+> "VoiceInk is installed. **Launch it from Spotlight** (Cmd+Space → type
+> 'VoiceInk' → Enter) — not from this terminal. Then click 'Request
+> Permission' in the app and grant these in System Settings:
 >
 > 1. **Privacy & Security → Microphone** — turn on for VoiceInk
 > 2. **Privacy & Security → Accessibility** — turn on for VoiceInk
@@ -100,6 +102,14 @@ TCC, which sandboxed CLI tools can't reliably read.
 
 ## What NOT to do
 
+- **Don't run `open /Applications/VoiceInk.app` from your terminal.** It
+  poisons macOS TCC's "responsible process" attribution and the user will
+  never see a permission prompt. Have the user launch from Spotlight.
+- **Don't `codesign --force --deep` the app.** `make local` produces a
+  Debug build with a separate `VoiceInk.debug.dylib`. Re-signing with
+  `--deep` gives the dylib a different ad-hoc Team ID than the main binary,
+  and dyld then refuses to load it ("Library not loaded ... different Team
+  IDs"). The unsigned ad-hoc signature from `make local` is correct as-is.
 - **Don't run `./build.sh`** unless the user explicitly asks for an upstream
   upgrade. Building requires Xcode (~15GB) and takes 10+ minutes. The DMG
   in `dist/` is the entire point — use it.
