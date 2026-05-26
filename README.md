@@ -27,7 +27,7 @@ The detailed runbook lives at [`INSTALL.md`](./INSTALL.md).
 To do it by hand:
 
 ```
-open dist/VoiceInk-1.77-arm64.dmg
+open dist/VoiceInk-1.79-arm64.dmg
 ```
 
 Drag `VoiceInk.app` onto the `Applications` shortcut in the DMG window. Done.
@@ -66,9 +66,15 @@ are polish; the version in `dist/` is fine for everyday use.
 
 On a machine with Xcode installed:
 
-```
-./upgrade.sh     # one command: pull → build → install → package → git push
-```
+- **Double-click `upgrade.command` in Finder** — opens in Terminal, runs the
+  full upgrade, pauses at the end so you can read the output.
+- Or from a terminal: `./upgrade.sh` (or `bash upgrade.sh` if the executable
+  bit is missing after a fresh clone).
+
+Either way, it does: pull → build → install → package → git push.
+
+Don't double-click `upgrade.sh` — macOS opens `.sh` files in Xcode, not
+Terminal. The `.command` wrapper exists specifically to dodge that.
 
 That's it. The script handles:
 - Pulling latest upstream source
@@ -95,6 +101,7 @@ Then on every other Mac: pull the latest `dist/` and `open dist/VoiceInk-<new>.d
 | File | Purpose |
 |---|---|
 | `dist/*.dmg` | Pre-built drag-to-Applications installer. **This is the point.** |
+| `upgrade.command` | **Double-click in Finder** to run the full upgrade in Terminal. Thin wrapper around `upgrade.sh`. |
 | `upgrade.sh` | **One-command upgrade**: pull → build → install → configure → package → git push. |
 | `configure.sh` | Apply/reset standard settings (language, model, AI off, login item). Idempotent. |
 | `build.sh` | Clones upstream into `src/`, runs `make local`. Idempotent. |

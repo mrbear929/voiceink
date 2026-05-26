@@ -76,6 +76,9 @@ fi
 # Clean stale module cache if switching Xcode versions
 rm -rf .local-build/ModuleCache.noindex
 
+BUILD_LOG="$(mktemp -t voiceink-build.XXXXXX.log)"
+echo "    Build log: $BUILD_LOG"
+set +e
 xcodebuild -project VoiceInk.xcodeproj -scheme VoiceInk -configuration Debug \
     -derivedDataPath .local-build \
     -xcconfig LocalBuild.xcconfig \
@@ -86,7 +89,16 @@ xcodebuild -project VoiceInk.xcodeproj -scheme VoiceInk -configuration Debug \
     CODE_SIGN_ENTITLEMENTS="$SRC_DIR/VoiceInk/VoiceInk.local.entitlements" \
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) LOCAL_BUILD" \
     $EXTRA_FLAGS \
-    build 2>&1 | tail -5
+    build > "$BUILD_LOG" 2>&1
+BUILD_RC=$?
+set -e
+tail -5 "$BUILD_LOG"
+if [ $BUILD_RC -ne 0 ]; then
+    echo ""
+    warn "Last 80 lines of build log:"
+    tail -80 "$BUILD_LOG"
+    fail "xcodebuild failed (exit $BUILD_RC). Full log: $BUILD_LOG"
+fi
 
 # Locate built app
 BUILT_APP="$(find .local-build/Build/Products/Debug -name 'VoiceInk.app' -maxdepth 1 2>/dev/null || true)"
